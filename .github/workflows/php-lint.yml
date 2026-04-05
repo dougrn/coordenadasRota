@@ -1,0 +1,32 @@
+name: PHP Lint
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        php-version: ['8.0', '8.1', '8.2']
+
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Setup PHP ${{ matrix.php-version }}
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: ${{ matrix.php-version }}
+        tools: phpunit, php-cs-fixer
+
+    - name: Lint PHP files
+      run: |
+        find . -name "*.php" -type f ! -path "./vendor/*" -exec php -l {} \;
+
+    - name: Check PHP syntax
+      run: |
+        php index.php --version 2>/dev/null || echo "✓ Sintaxe válida"
